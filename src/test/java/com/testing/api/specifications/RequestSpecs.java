@@ -1,13 +1,15 @@
 package com.testing.api.specifications;
 
+import com.testing.api.config.ApiConfig;
 import io.restassured.builder.RequestSpecBuilder;
 import io.restassured.http.ContentType;
 import io.restassured.specification.RequestSpecification;
 
 public class RequestSpecs {
 
-    public static RequestSpecification unauthenticatedRequestSpec (String baseUri){
+    public static RequestSpecification baseRequestSpec(String baseUri){
         return new RequestSpecBuilder()
+                .setConfig(ApiConfig.getConfig())
                 .setBaseUri(baseUri)
                 .setContentType(ContentType.JSON)
                 .setAccept(ContentType.JSON)
@@ -16,11 +18,8 @@ public class RequestSpecs {
 
     public static RequestSpecification authenticatedRequestSpec(String baseUri, String sessionId){
         return new RequestSpecBuilder()
-                .setBaseUri(baseUri)
+                .addRequestSpecification(baseRequestSpec(baseUri))
                 .addCookie("JSESSIONID", sessionId)
-                .setContentType(ContentType.JSON)
-                .setAccept(ContentType.JSON)
                 .build();
-
     }
 }

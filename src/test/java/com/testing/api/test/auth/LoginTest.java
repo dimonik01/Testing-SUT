@@ -6,7 +6,6 @@ import com.testing.api.config.Config;
 import com.testing.api.dto.LoginRequestDto;
 import com.testing.api.specifications.RequestSpecs;
 import com.testing.api.specifications.ResponseSpecs;
-import io.restassured.http.ContentType;
 import io.restassured.specification.RequestSpecification;
 import io.restassured.specification.ResponseSpecification;
 import org.junit.jupiter.api.Test;
@@ -19,7 +18,7 @@ public class LoginTest extends UnauthorizedApiTest {
     private String sessionId;
 
     AuthClient authClient = new AuthClient();
-    RequestSpecification unauthenticatedRequestSpec = RequestSpecs.unauthenticatedRequestSpec(Config.getProperties("stand.url"));
+    RequestSpecification baseRequestSpec = RequestSpecs.baseRequestSpec(Config.getProperties("stand.url"));
     ResponseSpecification okJson = ResponseSpecs.okJson();
     ResponseSpecification badRequest = ResponseSpecs.badRequest();
 
@@ -34,7 +33,7 @@ public class LoginTest extends UnauthorizedApiTest {
         );
 
         sessionId = given()
-                .spec(unauthenticatedRequestSpec)
+                .spec(baseRequestSpec)
                 .body(loginRequestDto)
             .when()
                 .post(requestUri)
@@ -57,7 +56,7 @@ public class LoginTest extends UnauthorizedApiTest {
         );
 
         given()
-                .spec(unauthenticatedRequestSpec)
+                .spec(baseRequestSpec)
                 .body(loginRequestDto)
             .when()
                 .post(requestUri)
@@ -76,7 +75,7 @@ public class LoginTest extends UnauthorizedApiTest {
                 Config.getProperties("auth.application")
         );
         given()
-                .spec(unauthenticatedRequestSpec)
+                .spec(baseRequestSpec)
                 .body(loginRequestDto)
         .when()
                 .post(requestUri)
