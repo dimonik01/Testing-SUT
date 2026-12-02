@@ -1,39 +1,38 @@
 package com.testing.api.client;
-
-import com.testing.api.config.Config;
 import com.testing.api.dto.AuthRequestDto;
-import com.testing.api.AuthorizedApiTest;
 import com.testing.api.dto.LoginRequestDto;
-import io.restassured.http.ContentType;
+import com.testing.api.specifications.RequestSpecs;
 import io.restassured.response.Response;
-import org.hamcrest.Matchers;
 
 import static io.restassured.RestAssured.given;
-import static org.hamcrest.Matchers.blankOrNullString;
 
 public class AuthClient {
-    private String sessionId;
-    private final String loginEndpoint = "/json/auth/login";
-    private final String authEndpoint = "/json/auth/auth";
+    private static final String LOGIN_ENDPOINT = "/json/auth/login";
+    private static final String AUTH_ENDPOINT = "/json/auth/auth";
+    private static final String LOGOUT_ENDPOINT ="/json/auth/logout";
+    private final String standUrl;
 
-    public Response getLoginResponse(LoginRequestDto requestBody){
-        return given()
-                    .contentType(ContentType.JSON)
-                    .body(requestBody)
-                .when()
-                    .post(AuthorizedApiTest.BASE_URI + loginEndpoint);
+    public AuthClient(String standUrl){
+        this.standUrl = standUrl;
     }
 
-    public Response getAuthResponse(String sessionId, AuthRequestDto requestBody){
+    public Response login(LoginRequestDto requestBody){
         return given()
-                    .contentType(ContentType.JSON)
+                    .spec(RequestSpecs.baseRequestSpec(standUrl))
                     .body(requestBody)
                 .when()
-                    .post(AuthorizedApiTest.BASE_URI + authEndpoint);
-
+                    .post(LOGIN_ENDPOINT);
     }
 
-    public String createSession(String login){
+    public Response auth(String sessionId, AuthRequestDto requestBody){
+        return given()
+                    .spec(RequestSpecs.authenticatedRequestSpec(standUrl, sessionId))
+                    .body(requestBody)
+                .when()
+                    .post(AUTH_ENDPOINT);
+    }
+
+    /*public String createSession(String login){
         LoginRequestDto loginRequestDto = new LoginRequestDto(
                 login,
                 Config.getProperties("positive.password"),
@@ -53,16 +52,13 @@ public class AuthClient {
                 .cookie("JSESSIONID", Matchers.not(blankOrNullString()))
                 .extract().cookie("JSESSIONID");
         return sessionId;
-    }
+    }*/
 
-    public void endSession(String sessionId){
-        if (!(sessionId == null) && !sessionId.isBlank()){
-            given()
-                    .contentType(ContentType.JSON)
-                    .cookie("JSESSIONID", sessionId)
+    public Response logout(String sessionId){
+        return  given()
+                    .spec(RequestSpecs.authenticatedRequestSpec(standUrl, sessionId))
                 .when()
-                    .post(Config.getProperties("stand.url") + "/json/auth/logout");
-        }
+                    .post(LOGOUT_ENDPOINT);
     }
 
 
