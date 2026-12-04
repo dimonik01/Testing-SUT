@@ -1,11 +1,13 @@
 package com.testing.api.test.auth;
 
 import com.testing.api.UnauthorizedApiTest;
+import com.testing.api.client.AuthClient;
 import com.testing.api.config.Config;
 import com.testing.api.dto.LoginRequestDto;
 import com.testing.api.specifications.ResponseSpecs;
 import com.testing.api.steps.AuthSteps;
 import io.restassured.response.Response;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 
 import static org.hamcrest.Matchers.*;
@@ -13,7 +15,12 @@ import static org.hamcrest.Matchers.*;
 public class LoginTest extends UnauthorizedApiTest {
     private String sessionId;
 
-    AuthSteps authSteps = new AuthSteps(Config.getProperties("stand.url"));
+    AuthSteps authSteps = new AuthSteps(new AuthClient(Config.getProperties("stand.url")));
+
+    @AfterEach
+    void endSession(){
+        authSteps.endSession(sessionId);
+    }
 
     @Test
     void shouldReturn200WhenCredentialsAreValid(){

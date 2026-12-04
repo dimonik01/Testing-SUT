@@ -9,8 +9,8 @@ import io.restassured.response.Response;
 public class AuthSteps {
     private AuthClient authClient;
 
-    public AuthSteps(String standUrl){
-        this.authClient = new AuthClient(standUrl);
+    public AuthSteps(AuthClient authClient){
+        this.authClient = authClient;
     }
 
     public Response createUnsignedSession(LoginRequestDto loginRequestDto){

@@ -16,7 +16,7 @@ import static org.hamcrest.Matchers.*;
 public class AuthTest extends UnauthorizedApiTest {
     private String sessionId;
 
-    AuthSteps authSteps = new AuthSteps(Config.getProperties("stand.url"));
+    AuthSteps authSteps = new AuthSteps(new AuthClient(Config.getProperties("stand.url")));
 
     @AfterEach
     void endSession(){
