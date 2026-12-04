@@ -7,12 +7,9 @@ import com.testing.api.dto.LoginRequestDto;
 import io.restassured.response.Response;
 
 public class AuthSteps {
-    private String sessionId;
-    private String standUrl;
     private AuthClient authClient;
 
     public AuthSteps(String standUrl){
-        this.standUrl = standUrl;
         this.authClient = new AuthClient(standUrl);
     }
 
@@ -25,7 +22,11 @@ public class AuthSteps {
     }
 
     public Response createSignedSession(LoginRequestDto loginRequestDto, AuthRequestDto authRequestDto){
-        createUnsignedSession(loginRequestDto);
+        String sessionId = createUnsignedSession(loginRequestDto).cookie("JSESSIONID");
         return signSession(sessionId, authRequestDto);
+    }
+
+    public Response endSession (String sessionId){
+        return authClient.logout(sessionId);
     }
 }

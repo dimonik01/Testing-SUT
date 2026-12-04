@@ -6,6 +6,7 @@ import com.testing.api.config.Config;
 import com.testing.api.dto.AuthRequestDto;
 import com.testing.api.dto.LoginRequestDto;
 import com.testing.api.specifications.ResponseSpecs;
+import com.testing.api.steps.AuthSteps;
 import io.restassured.response.Response;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
@@ -15,11 +16,11 @@ import static org.hamcrest.Matchers.*;
 public class AuthTest extends UnauthorizedApiTest {
     private String sessionId;
 
-    AuthClient authClient = new AuthClient(Config.getProperties("stand.url"));
+    AuthSteps authSteps = new AuthSteps(Config.getProperties("stand.url"));
 
     @AfterEach
     void endSession(){
-        authClient.logout(sessionId);
+        authSteps.endSession(sessionId);
     }
 
     @Test
@@ -32,18 +33,16 @@ public class AuthTest extends UnauthorizedApiTest {
         );
         AuthRequestDto authRequestDto = new AuthRequestDto("1234");
 
-        Response loginResponse = authClient.login(loginRequestDto);
-        sessionId = loginResponse.cookie("JSESSIONID");
-        Response authResponse = authClient.auth(sessionId, authRequestDto);
+        Response response = authSteps.createSignedSession(loginRequestDto, authRequestDto);
+        sessionId = response.cookie("JSESSIONID");
 
-        authResponse.then()
+        response.then()
                         .spec(ResponseSpecs.okJson())
                         .body("state", equalTo("logged"))
                         .body("customerType", anyOf(equalTo("physical"), equalTo("corporate"), equalTo("solotrader")))
                         .body("relationType", anyOf(equalTo("1"), equalTo("2"), equalTo("0")))
                         .body("docSignProvider", equalTo("sms_otp"))
                         .body("loginType", equalTo("login"));
-
     }
 
     @Test
@@ -56,14 +55,13 @@ public class AuthTest extends UnauthorizedApiTest {
         );
         AuthRequestDto authRequestDto = new AuthRequestDto("4321");
 
-        Response loginResponse = authClient.login(loginRequestDto);
-        sessionId = loginResponse.cookie("JSESSIONID");
-        Response authResponse = authClient.auth(sessionId, authRequestDto);
+        Response response = authSteps.createSignedSession(loginRequestDto, authRequestDto);
+        sessionId = response.cookie("JSESSIONID");
 
-        authResponse.then()
-                        .spec(ResponseSpecs.badRequest())
-                        .body("code", hasItem("login.otp_attemp"))
-                        .body("message", hasItem(matchesPattern("Введен неправильный одноразовый ключ\\. Осталось \\d+ попытки\\.")));
+        response.then()
+                .spec(ResponseSpecs.badRequest())
+                .body("code", hasItem("login.otp_attemp"))
+                .body("message", hasItem(matchesPattern("Введен неправильный одноразовый ключ\\. Осталось \\d+ попытки\\.")));
     }
 
     @Test
@@ -76,16 +74,16 @@ public class AuthTest extends UnauthorizedApiTest {
         );
         AuthRequestDto authRequestDto = new AuthRequestDto("654321");
 
-        Response loginResponse = authClient.login(loginRequestDto);
+        Response loginResponse = authSteps.createUnsignedSession(loginRequestDto);
         sessionId = loginResponse.cookie("JSESSIONID");
 
         for (int i = 0; i < 2; i++) {
-            Response authResponse = authClient.auth(sessionId, authRequestDto);
+            Response authResponse = authSteps.signSession(sessionId, authRequestDto);
             authResponse.then()
                         .spec(ResponseSpecs.badRequest());
         }
 
-        Response authResponse = authClient.auth(sessionId, authRequestDto);
+        Response authResponse = authSteps.signSession(sessionId, authRequestDto);
         authResponse.then()
                 .spec(ResponseSpecs.badRequest())
                 .body("code", hasItem("login.blocked_time"))

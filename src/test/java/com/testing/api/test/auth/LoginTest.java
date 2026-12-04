@@ -1,7 +1,6 @@
 package com.testing.api.test.auth;
 
 import com.testing.api.UnauthorizedApiTest;
-import com.testing.api.client.AuthClient;
 import com.testing.api.config.Config;
 import com.testing.api.dto.LoginRequestDto;
 import com.testing.api.specifications.ResponseSpecs;
@@ -31,20 +30,20 @@ public class LoginTest extends UnauthorizedApiTest {
 
         response.then()
                 .spec(ResponseSpecs.okJson())
-                .cookie("JSESSION", sessionId)
+                .cookie("JSESSIONID", sessionId)
                 .body("state", equalTo("add_authorized"));
     }
 
     @Test
     void shouldReturn400IfWrongPassword(){
-        LoginRequestDto loginRequestDto = new LoginRequestDto(
+        LoginRequestDto negativeLoginRequestDto = new LoginRequestDto(
                 Config.getProperties("positive.login"),
                 Config.getProperties("negative.password"),
                 Config.getProperties("auth.provider"),
                 Config.getProperties("auth.application")
         );
 
-        Response response =  authClient.login(loginRequestDto);
+        Response response = authSteps.createUnsignedSession(negativeLoginRequestDto);
 
         response.then()
                 .spec(ResponseSpecs.badRequest())
@@ -53,14 +52,14 @@ public class LoginTest extends UnauthorizedApiTest {
 
     @Test
     void shouldReturn400IfWrongLogin(){
-        LoginRequestDto loginRequestDto = new LoginRequestDto(
+        LoginRequestDto negativeLoginRequestDto = new LoginRequestDto(
                 "randomNonexistentLogin",
                 Config.getProperties("positive.password"),
                 Config.getProperties("auth.provider"),
                 Config.getProperties("auth.application")
         );
 
-        Response response = authClient.login(loginRequestDto);
+        Response response = authSteps.createUnsignedSession(negativeLoginRequestDto);
 
         response.then()
                 .spec(ResponseSpecs.badRequest())
