@@ -6,6 +6,7 @@ import com.testing.api.config.Config;
 import com.testing.api.dto.LoginRequestDto;
 import com.testing.api.specifications.ResponseSpecs;
 import com.testing.api.steps.AuthSteps;
+import data.factory.LoginDataFactory;
 import io.restassured.response.Response;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
@@ -24,12 +25,7 @@ public class LoginTest extends UnauthorizedApiTest {
 
     @Test
     void shouldReturn200WhenCredentialsAreValid(){
-        LoginRequestDto loginRequestDto = new LoginRequestDto(
-                Config.getProperties("positive.login"),
-                Config.getProperties("positive.password"),
-                Config.getProperties("auth.provider"),
-                Config.getProperties("auth.application")
-        );
+        LoginRequestDto loginRequestDto = LoginDataFactory.validCredentials();
 
         Response response = authSteps.createUnsignedSession(loginRequestDto);
 
@@ -43,12 +39,7 @@ public class LoginTest extends UnauthorizedApiTest {
 
     @Test
     void shouldReturn400IfWrongPassword(){
-        LoginRequestDto negativeLoginRequestDto = new LoginRequestDto(
-                Config.getProperties("positive.login"),
-                Config.getProperties("negative.password"),
-                Config.getProperties("auth.provider"),
-                Config.getProperties("auth.application")
-        );
+        LoginRequestDto negativeLoginRequestDto = LoginDataFactory.wrongPassword();
 
         Response response = authSteps.createUnsignedSession(negativeLoginRequestDto);
 
@@ -59,12 +50,7 @@ public class LoginTest extends UnauthorizedApiTest {
 
     @Test
     void shouldReturn400IfWrongLogin(){
-        LoginRequestDto negativeLoginRequestDto = new LoginRequestDto(
-                "randomNonexistentLogin",
-                Config.getProperties("positive.password"),
-                Config.getProperties("auth.provider"),
-                Config.getProperties("auth.application")
-        );
+        LoginRequestDto negativeLoginRequestDto = LoginDataFactory.wrongLogin();
 
         Response response = authSteps.createUnsignedSession(negativeLoginRequestDto);
 

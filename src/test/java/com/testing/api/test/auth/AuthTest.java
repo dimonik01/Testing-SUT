@@ -7,6 +7,8 @@ import com.testing.api.dto.AuthRequestDto;
 import com.testing.api.dto.LoginRequestDto;
 import com.testing.api.specifications.ResponseSpecs;
 import com.testing.api.steps.AuthSteps;
+import data.factory.AuthDataFactory;
+import data.factory.LoginDataFactory;
 import io.restassured.response.Response;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
@@ -25,13 +27,8 @@ public class AuthTest extends UnauthorizedApiTest {
 
     @Test
     void shouldReturn200IfSignSuccessful(){
-        LoginRequestDto loginRequestDto = new LoginRequestDto(
-                Config.getProperties("positive.login"),
-                Config.getProperties("positive.password"),
-                Config.getProperties("auth.provider"),
-                Config.getProperties("auth.application")
-        );
-        AuthRequestDto authRequestDto = new AuthRequestDto("1234");
+        LoginRequestDto loginRequestDto = LoginDataFactory.validCredentials();
+        AuthRequestDto authRequestDto = AuthDataFactory.validCode();
 
         Response response = authSteps.createSignedSession(loginRequestDto, authRequestDto);
         sessionId = response.cookie("JSESSIONID");
@@ -47,13 +44,8 @@ public class AuthTest extends UnauthorizedApiTest {
 
     @Test
     void shouldReturn400IfWrongCode(){
-        LoginRequestDto loginRequestDto = new LoginRequestDto(
-                Config.getProperties("positive.login"),
-                Config.getProperties("positive.password"),
-                Config.getProperties("auth.provider"),
-                Config.getProperties("auth.application")
-        );
-        AuthRequestDto authRequestDto = new AuthRequestDto("4321");
+        LoginRequestDto loginRequestDto = LoginDataFactory.validCredentials();
+        AuthRequestDto authRequestDto = AuthDataFactory.invalidCode();
 
         Response response = authSteps.createSignedSession(loginRequestDto, authRequestDto);
         sessionId = response.cookie("JSESSIONID");
@@ -66,13 +58,8 @@ public class AuthTest extends UnauthorizedApiTest {
 
     @Test
     void shouldRestrictUserAccessForRepeatedWrongSignAttempts(){
-        LoginRequestDto loginRequestDto = new LoginRequestDto(
-            Config.getProperties("positive.login"),
-            Config.getProperties("positive.password"),
-            Config.getProperties("auth.provider"),
-            Config.getProperties("auth.application")
-        );
-        AuthRequestDto authRequestDto = new AuthRequestDto("654321");
+        LoginRequestDto loginRequestDto = LoginDataFactory.validCredentials();
+        AuthRequestDto authRequestDto = AuthDataFactory.invalidCode();
 
         Response loginResponse = authSteps.createUnsignedSession(loginRequestDto);
         sessionId = loginResponse.cookie("JSESSIONID");
