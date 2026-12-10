@@ -1,10 +1,14 @@
-package data.factory;
+package com.testing.api.factory;
 
 import com.testing.api.config.Config;
 import com.testing.api.dto.LoginRequestDto;
 
 
 public class LoginDataFactory {
+
+    private LoginDataFactory(){
+
+    }
 
     private static LoginRequestDto create(String login, String password){
         return new LoginRequestDto(

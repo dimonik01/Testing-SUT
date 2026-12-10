@@ -6,7 +6,7 @@ import com.testing.api.config.Config;
 import com.testing.api.dto.LoginRequestDto;
 import com.testing.api.specifications.ResponseSpecs;
 import com.testing.api.steps.AuthSteps;
-import data.factory.LoginDataFactory;
+import com.testing.api.factory.LoginDataFactory;
 import io.restassured.response.Response;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
