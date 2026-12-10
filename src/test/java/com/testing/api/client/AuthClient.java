@@ -32,28 +32,6 @@ public class AuthClient {
                     .post(AUTH_ENDPOINT);
     }
 
-    /*public String createSession(String login){
-        LoginRequestDto loginRequestDto = new LoginRequestDto(
-                login,
-                Config.getProperties("positive.password"),
-                Config.getProperties("auth.provider"),
-                Config.getProperties("auth.application")
-        );
-
-        String sessionId = given()
-                .contentType(ContentType.JSON)
-                .body(loginRequestDto)
-                .log().body()
-            .when()
-                .post(Config.getProperties("stand.url") + "/json/auth/login")
-            .then()
-                .statusCode(200)
-                .log().body()
-                .cookie("JSESSIONID", Matchers.not(blankOrNullString()))
-                .extract().cookie("JSESSIONID");
-        return sessionId;
-    }*/
-
     public Response logout(String sessionId){
         return  given()
                     .spec(RequestSpecs.authenticatedRequestSpec(standUrl, sessionId))

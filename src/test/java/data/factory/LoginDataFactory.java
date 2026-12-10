@@ -1,7 +1,9 @@
-package com.testing.api.factory;
+package data.factory;
 
 import com.testing.api.config.Config;
 import com.testing.api.dto.LoginRequestDto;
+
+import java.util.ArrayList;
 
 
 public class LoginDataFactory {
@@ -38,5 +40,12 @@ public class LoginDataFactory {
                 Config.getProperties("negative.login"),
                 Config.getProperties("positive.password")
         );
+    }
+
+    public static ArrayList<LoginRequestDto> invalidCredentials(){
+        ArrayList<LoginRequestDto> list = new ArrayList<LoginRequestDto>();
+        list.add(wrongLogin());
+        list.add(wrongPassword());
+        return list;
     }
 }

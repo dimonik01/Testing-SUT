@@ -1,4 +1,4 @@
-package com.testing.api.factory;
+package data.factory;
 
 import com.testing.api.config.Config;
 import com.testing.api.dto.AuthRequestDto;

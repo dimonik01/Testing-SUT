@@ -6,10 +6,12 @@ import com.testing.api.config.Config;
 import com.testing.api.dto.LoginRequestDto;
 import com.testing.api.specifications.ResponseSpecs;
 import com.testing.api.steps.AuthSteps;
-import com.testing.api.factory.LoginDataFactory;
+import data.factory.LoginDataFactory;
 import io.restassured.response.Response;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.MethodSource;
 
 import static org.hamcrest.Matchers.*;
 
@@ -58,5 +60,14 @@ public class LoginTest extends UnauthorizedApiTest {
                 .spec(ResponseSpecs.badRequest())
                 .body("code", hasItem("login.auth_error"))
                 .body("code", hasItem("login.attemp_info"));
+    }
+
+    @ParameterizedTest
+    @MethodSource("data.factory.LoginDataFactory#invalidCredentials")
+    void shouldReturn400IfInvalidCreds(LoginRequestDto loginRequestDto){
+        Response response = authSteps.createUnsignedSession(loginRequestDto);
+
+        response.then()
+                .spec(ResponseSpecs.badRequest());
     }
 }
